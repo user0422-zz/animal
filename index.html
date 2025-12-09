@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动物性格深度测评 | 探索你的内在天性</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(120deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-top: 50px;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        h2 {
+            color: #34495e;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+        .desc {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn {
+            display: block;
+            width: 200px;
+            height: 48px;
+            line-height: 48px;
+            text-align: center;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 30px auto;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52,152,219,0.3);
+        }
+        .question {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option:hover {
+            border-color: #3498db;
+            background: #f0f7ff;
+        }
+        .option.selected {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .result-card {
+            padding: 25px;
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f8fb 100%);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .animal-name {
+            font-size: 1.8rem;
+            color: #2980b9;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .result-desc {
+            line-height: 1.8;
+            margin: 15px 0;
+            color: #34495e;
+        }
+        .result-trait {
+            margin: 20px 0;
+        }
+        .trait-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .limit-tip {
+            color: #e74c3c;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin-top: 20px;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页 -->
+        <div id="welcome-page" class="page active">
+            <h1>🐾 动物性格深度测评</h1>
+            <p class="desc">
+                每个人的内心都藏着一种动物天性，它折射出你最真实的性格底色。<br>
+                18道题，探索你的内在动物人格，解锁专属性格解析（每日限测3次）
+            </p>
+            <div id="limit-tip" class="limit-tip"></div>
+            <button id="start-btn" class="btn">开始测评</button>
+        </div>
+
+        <!-- 测试题页面 -->
+        <div id="test-page" class="page">
+            <h1>请选择最贴合你的答案</h1>
+            <div id="questions-container"></div>
+            <button id="submit-btn" class="btn" disabled>提交答案</button>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="page">
+            <h1>你的内在动物人格是...</h1>
+            <div class="result-card">
+                <div class="animal-name" id="animal-name"></div>
+                <div class="result-desc" id="animal-desc"></div>
+                <div class="result-trait">
+                    <div class="trait-title">✨ 核心特质</div>
+                    <div id="trait-strength"></div>
+                </div>
+                <div class="result-trait">
+                    <div class="trait-title">⚠️ 性格盲区</div>
+                    <div id="trait-weakness"></div>
+                </div>
+                <div class="result-trait">
+                    <div class="trait-title">🌟 适配场景</div>
+                    <div id="trait-scene"></div>
+                </div>
+            </div>
+            <button id="restart-btn" class="btn">重新测评</button>
+        </div>
+
+        <!-- 加载页 -->
+        <div id="loading-page" class="page">
+            <div class="loading">正在分析你的性格特质... 🧠</div>
+        </div>
+    </div>
+
+    <script>
+        // 核心配置
+        const CONFIG = {
+            maxTimes: 3, // 每日最大测评次数
+            expireHours: 24, // 次数重置时间（小时）
+            ipApi: "https://ipapi.co/json/" // 获取IP的第三方API
+        };
+
+        // 测试题目（新增9道，总18道，维度更全面）
+        const QUESTIONS = [
+            // 原有9道题
+            {
+                id: 1,
+                title: "朋友约你参加临时的聚会，你更可能？",
+                options: [
+                    { text: "立刻答应，觉得新鲜有趣", value: { fox: 3, dog: 2 } },
+                    { text: "犹豫后答应，提前想好在场的节奏", value: { deer: 3, cat: 2 } },
+                    { text: "找理由拒绝，更想待在熟悉的环境", value: { cat: 3, bear: 2 } },
+                    { text: "先问清人员和流程，再决定是否参加", value: { owl: 3, fox: 2 } }
+                ]
+            },
+            {
+                id: 2,
+                title: "面对突发的工作/学习难题，你的第一反应是？",
+                options: [
+                    { text: "立刻动手尝试解决，边做边调整", value: { dog: 3, bear: 2 } },
+                    { text: "先冷静分析，制定清晰方案再行动", value: { owl: 3, fox: 2 } },
+                    { text: "先寻求他人帮助，不想独自面对", value: { deer: 3, dog: 2 } },
+                    { text: "暂时搁置，等情绪平复后再处理", value: { cat: 3, deer: 2 } }
+                ]
+            },
+            {
+                id: 3,
+                title: "当你感到情绪低落时，会如何调节？",
+                options: [
+                    { text: "找朋友倾诉，在交流中释放情绪", value: { dog: 3, deer: 2 } },
+                    { text: "独自做喜欢的事，比如看书/听歌/散步", value: { cat: 3, bear: 2 } },
+                    { text: "通过运动/冒险类活动转移注意力", value: { fox: 3, dog: 2 } },
+                    { text: "理性分析情绪来源，主动解决根源问题", value: { owl: 3, cat: 2 } }
+                ]
+            },
+            {
+                id: 4,
+                title: "团队合作中，你更倾向于扮演哪种角色？",
+                options: [
+                    { text: "活跃气氛的调和者，关注每个人的感受", value: { deer: 3, dog: 2 } },
+                    { text: "落地执行的实干家，确保任务按时完成", value: { bear: 3, dog: 2 } },
+                    { text: "出谋划策的创意者，提供新颖的解决方案", value: { fox: 3, owl: 2 } },
+                    { text: "把控方向的规划者，梳理流程和风险", value: { owl: 3, bear: 2 } }
+                ]
+            },
+            {
+                id: 5,
+                title: "对于不喜欢的社交场合，你会？",
+                options: [
+                    { text: "直接拒绝，不愿勉强自己", value: { cat: 3, fox: 2 } },
+                    { text: "礼貌参加，但提前设定离场时间", value: { deer: 3, owl: 2 } },
+                    { text: "硬着头皮参加，担心得罪人", value: { dog: 3, bear: 2 } },
+                    { text: "把它当作社交练习，观察他人行为", value: { fox: 3, owl: 2 } }
+                ]
+            },
+            {
+                id: 6,
+                title: "做决策时，你更依赖？",
+                options: [
+                    { text: "直觉和当下的感受", value: { cat: 3, deer: 2 } },
+                    { text: "过往的经验和习惯", value: { bear: 3, dog: 2 } },
+                    { text: "逻辑分析和数据支撑", value: { owl: 3, fox: 2 } },
+                    { text: "他人的建议和反馈", value: { dog: 3, deer: 2 } }
+                ]
+            },
+            {
+                id: 7,
+                title: "你对“改变”的态度是？",
+                options: [
+                    { text: "主动寻求改变，喜欢新鲜感", value: { fox: 3, cat: 2 } },
+                    { text: "接受适度改变，需要适应期", value: { deer: 3, owl: 2 } },
+                    { text: "抗拒突然改变，偏爱稳定", value: { bear: 3, dog: 2 } },
+                    { text: "随遇而安，改变与否都能接受", value: { dog: 3, bear: 2 } }
+                ]
+            },
+            {
+                id: 8,
+                title: "当别人向你求助时，你通常？",
+                options: [
+                    { text: "尽力帮忙，哪怕牺牲自己的时间", value: { dog: 3, deer: 2 } },
+                    { text: "评估能力后，只帮自己能做到的", value: { owl: 3, bear: 2 } },
+                    { text: "委婉拒绝，优先关注自己的事", value: { cat: 3, fox: 2 } },
+                    { text: "提供替代方案，不直接动手帮忙", value: { fox: 3, owl: 2 } }
+                ]
+            },
+            {
+                id: 9,
+                title: "你更享受哪种独处方式？",
+                options: [
+                    { text: "沉浸式做一件事，比如画画/编程/阅读", value: { owl: 3, cat: 2 } },
+                    { text: "放空发呆，不做任何计划", value: { cat: 3, bear: 2 } },
+                    { text: "整理环境/规划生活，让一切井井有条", value: { bear: 3, owl: 2 } },
+                    { text: "线上和朋友聊天，既独处又不孤单", value: { deer: 3, dog: 2 } }
+                ]
+            },
+            // 新增9道题（覆盖目标感、冲突处理、学习方式等维度）
+            {
+                id: 10,
+                title: "设定目标后，你更倾向于？",
+                options: [
+                    { text: "拆解成详细步骤，严格按计划执行", value: { owl: 3, bear: 2 } },
+                    { text: "先行动起来，根据进展调整目标", value: { fox: 3, dog: 2 } },
+                    { text: "随缘推进，不强迫自己完成", value: { cat: 3, deer: 2 } },
+                    { text: "和他人结伴完成，互相监督", value: { dog: 3, deer: 2 } }
+                ]
+            },
+            {
+                id: 11,
+                title: "与他人发生意见冲突时，你会？",
+                options: [
+                    { text: "直接表达观点，争取说服对方", value: { fox: 3, owl: 2 } },
+                    { text: "先妥协，优先维护关系和谐", value: { deer: 3, dog: 2 } },
+                    { text: "保持沉默，懒得争论", value: { cat: 3, bear: 2 } },
+                    { text: "理性分析双方观点，找折中方案", value: { owl: 3, bear: 2 } }
+                ]
+            },
+            {
+                id: 12,
+                title: "学习新技能时，你更偏好？",
+                options: [
+                    { text: "看教程/看书，系统学习理论", value: { owl: 3, cat: 2 } },
+                    { text: "边做边学，在实践中摸索", value: { fox: 3, dog: 2 } },
+                    { text: "找老师/前辈带，少走弯路", value: { dog: 3, deer: 2 } },
+                    { text: "凭兴趣学，遇到问题再查资料", value: { cat: 3, fox: 2 } }
+                ]
+            },
+            {
+                id: 13,
+                title: "社交中，你更在意？",
+                options: [
+                    { text: "交往的深度，少而精的朋友", value: { cat: 3, bear: 2 } },
+                    { text: "交往的广度，认识更多有趣的人", value: { fox: 3, dog: 2 } },
+                    { text: "他人的感受，希望每个人都开心", value: { deer: 3, dog: 2 } },
+                    { text: "交往的效率，有明确目的才社交", value: { owl: 3, fox: 2 } }
+                ]
+            },
+            {
+                id: 14,
+                title: "面对长期压力，你会？",
+                options: [
+                    { text: "硬扛到底，直到完成任务", value: { bear: 3, owl: 2 } },
+                    { text: "及时倾诉，寻求情感支持", value: { dog: 3, deer: 2 } },
+                    { text: "暂时逃离，做喜欢的事放松", value: { cat: 3, fox: 2 } },
+                    { text: "分析压力来源，主动解决问题", value: { owl: 3, fox: 2 } }
+                ]
+            },
+            {
+                id: 15,
+                title: "独处久了，你会感到？",
+                options: [
+                    { text: "自在舒适，享受独处时光", value: { cat: 3, owl: 2 } },
+                    { text: "孤独无聊，想找人陪伴", value: { dog: 3, deer: 2 } },
+                    { text: "偶尔想社交，但很快又想独处", value: { deer: 3, cat: 2 } },
+                    { text: "效率很高，能专注做自己的事", value: { bear: 3, owl: 2 } }
+                ]
+            },
+            {
+                id: 16,
+                title: "购物时，你更可能？",
+                options: [
+                    { text: "提前列清单，按清单购买", value: { owl: 3, bear: 2 } },
+                    { text: "即兴购买，看到喜欢的就买", value: { fox: 3, cat: 2 } },
+                    { text: "参考他人推荐，再做决定", value: { dog: 3, deer: 2 } },
+                    { text: "货比三家，选性价比最高的", value: { bear: 3, owl: 2 } }
+                ]
+            },
+            {
+                id: 17,
+                title: "你更偏爱哪种审美风格？",
+                options: [
+                    { text: "简约高级，有质感不张扬", value: { cat: 3, owl: 2 } },
+                    { text: "活泼多彩，充满活力", value: { fox: 3, dog: 2 } },
+                    { text: "温馨治愈，让人感到放松", value: { deer: 3, dog: 2 } },
+                    { text: "实用为主，不追求花哨", value: { bear: 3, owl: 2 } }
+                ]
+            },
+            {
+                id: 18,
+                title: "面对截止日期，你会？",
+                options: [
+                    { text: "提前完成，留足修改时间", value: { owl: 3, bear: 2 } },
+                    { text: "踩点完成，压力下效率更高", value: { fox: 3, cat: 2 } },
+                    { text: "提前开始，但容易拖延收尾", value: { dog: 3, deer: 2 } },
+                    { text: "按部就班，每天完成一点", value: { bear: 3, dog: 2 } }
+                ]
+            }
+        ];
+
+        // 动物性格解析（深刻且有趣）
+        const ANIMAL_ANALYSIS = {
+            cat: {
+                name: "独行者·猫系人格",
+                desc: "你像一只优雅的猫，骨子里带着疏离与自洽。你不依赖他人的认可，有自己的节奏和边界，看似高冷，实则对在意的人极度温柔。你享受独处，能在孤独中找到自足的快乐，不迎合、不勉强是你的人生底色。",
+                strength: "独立清醒，有极强的自我认知，情绪自愈能力强，对热爱的事物有极致的专注，不随波逐流。",
+                weakness: "容易陷入自我封闭，不愿主动表达需求，有时会因过度保护自己而错过深度连接，决策时易犹豫。",
+                scene: "适合需要独立思考的工作（如设计、写作、研发）；在亲密关系中，需要给彼此足够的空间，不喜欢被束缚。"
+            },
+            dog: {
+                name: "温暖者·犬系人格",
+                desc: "你像一只忠诚的犬，真诚、热情且重情义。你习惯把他人的感受放在前面，擅长倾听和陪伴，是朋友眼中的“情绪垃圾桶”和“靠谱担当”。你的快乐往往来自于他人的认可，付出是你表达爱的核心方式。",
+                strength: "共情能力极强，团队协作力优秀，有强烈的责任感，待人真诚不设防，能快速建立信任关系。",
+                weakness: "容易过度讨好他人，忽略自己的需求，不懂拒绝，在关系中易陷入自我牺牲，抗压能力较弱。",
+                scene: "适合服务类、教育类、团队协作型工作（如教师、社工、运营）；在关系中，需要学会设立边界，避免过度付出。"
+            },
+            fox: {
+                name: "智变者·狐系人格",
+                desc: "你像一只机敏的狐狸，思维灵活、适应力强，总能在复杂的环境中找到最优解。你不喜欢按部就班，擅长观察和变通，看似玩世不恭，实则内心有清晰的目标和底线，是天生的问题解决者。",
+                strength: "创新思维突出，应变能力极强，沟通技巧娴熟，能快速适应新环境，擅长挖掘事物的本质。",
+                weakness: "容易缺乏耐心，难以长期坚持一件事，有时会因过度算计而显得功利，情绪易浮躁。",
+                scene: "适合创意类、销售类、公关类工作（如策划、营销、谈判）；在生活中，需要沉下心来深耕一件事。"
+            },
+            bear: {
+                name: "稳重型·熊系人格",
+                desc: "你像一只沉稳的熊，踏实、可靠且有力量。你不追求表面的光鲜，更在意事物的本质和长久性，看似慢热，实则内心坚定，是身边人最安心的“后盾”。你享受简单的生活，讨厌复杂的人际纠葛。",
+                strength: "执行力强，情绪稳定，有极强的抗压能力，做事有始有终，是团队中的“定海神针”。",
+                weakness: "思维偏保守，不愿尝试新事物，有时会因过于固执而错过机会，表达能力较弱。",
+                scene: "适合技术类、工程类、管理类工作（如工程师、财务、项目管理）；在生活中，需要适当跳出舒适区，接受新可能性。"
+            },
+            deer: {
+                name: "共情者·鹿系人格",
+                desc: "你像一只温柔的鹿，敏感、善良且共情力拉满。你能敏锐捕捉到他人的情绪变化，习惯照顾身边人的感受，是天生的“调和者”。你向往平和的生活，讨厌冲突，愿意为了和谐做出让步。",
+                strength: "情绪感知力极强，擅长化解矛盾，待人温柔有耐心，能建立深度的情感连接，有极强的包容心。",
+                weakness: "容易过度敏感，易受他人情绪影响，决策时优柔寡断，不敢表达真实想法，害怕冲突。",
+                scene: "适合心理咨询、人力资源、客服类工作（如HR、心理咨询师、调解员）；在生活中，需要学会表达自己的真实需求，不必事事妥协。"
+            },
+            owl: {
+                name: "思辨者·鸮系人格",
+                desc: "你像一只睿智的猫头鹰，理性、冷静且洞察力强。你习惯用逻辑和数据说话，讨厌模糊和不确定，对事物有极致的求真欲。你看似不近人情，实则只是用理性包裹自己，内心有极强的原则感。",
+                strength: "逻辑思维缜密，分析能力突出，做事严谨有条理，能快速发现问题本质，决策客观理性。",
+                weakness: "缺乏共情能力，易忽略他人情绪，过于追求完美，沟通方式生硬，易让人觉得“冷漠”。",
+                scene: "适合科研、金融、法律类工作（如研究员、分析师、律师）；在生活中，需要学会柔软表达，兼顾情感与理性。"
+            }
+        };
+
+        // 全局变量
+        let userAnswers = {}; // 存储用户答案
+        let userIP = ""; // 用户IP
+        let testRecord = {}; // 测评记录 { ip: { times: 0, expire: 0 } }
+
+        // DOM元素
+        const welcomePage = document.getElementById("welcome-page");
+        const testPage = document.getElementById("test-page");
+        const resultPage = document.getElementById("result-page");
+        const loadingPage = document.getElementById("loading-page");
+        const startBtn = document.getElementById("start-btn");
+        const submitBtn = document.getElementById("submit-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const questionsContainer = document.getElementById("questions-container");
+        const limitTip = document.getElementById("limit-tip");
+        const animalName = document.getElementById("animal-name");
+        const animalDesc = document.getElementById("animal-desc");
+        const traitStrength = document.getElementById("trait-strength");
+        const traitWeakness = document.getElementById("trait-weakness");
+        const traitScene = document.getElementById("trait-scene");
+
+        // 步骤1：获取用户IP并检查测评次数
+        async function initIPAndCheckLimit() {
+            try {
+                const response = await fetch(CONFIG.ipApi);
+                const data = await response.json();
+                userIP = data.ip || "unknown_ip"; // 兼容IP获取失败的情况
+                
+                // 从localStorage读取测评记录
+                const savedRecord = localStorage.getItem("animal_test_record");
+                testRecord = savedRecord ? JSON.parse(savedRecord) : {};
+                
+                // 检查记录是否过期
+                const now = Date.now();
+                if (testRecord[userIP] && testRecord[userIP].expire < now) {
+                    delete testRecord[userIP]; // 过期则清空
+                }
+                
+                // 初始化记录
+                if (!testRecord[userIP]) {
+                    testRecord[userIP] = {
+                        times: 0,
+                        expire: now + CONFIG.expireHours * 60 * 60 * 1000
+                    };
+                }
+                
+                // 显示次数提示
+                const remainTimes = CONFIG.maxTimes - testRecord[userIP].times;
+                if (remainTimes <= 0) {
+                    limitTip.textContent = `今日测评次数已用尽（每日限${CONFIG.maxTimes}次），请24小时后再试！`;
+                    startBtn.disabled = true;
+                    startBtn.style.background = "#95a5a6";
+                } else {
+                    limitTip.textContent = `今日剩余测评次数：${remainTimes}次`;
+                }
+                
+                // 保存记录到localStorage
+                localStorage.setItem("animal_test_record", JSON.stringify(testRecord));
+            } catch (error) {
+                // IP获取失败时，用随机标识替代
+                userIP = "random_" + Math.random().toString(36).substr(2, 8);
+                limitTip.textContent = "IP检测失败，仍可测评（每日限3次）";
+                initIPAndCheckLimit(); // 重试一次
+            }
+        }
+
+        // 步骤2：渲染测试题目
+        function renderQuestions() {
+            questionsContainer.innerHTML = "";
+            QUESTIONS.forEach(question => {
+                const questionEl = document.createElement("div");
+                questionEl.className = "question";
+                questionEl.innerHTML = `
+                    <div class="question-title">${question.id}. ${question.title}</div>
+                    <div class="options">
+                        ${question.options.map((option, idx) => `
+                            <div class="option" data-question-id="${question.id}" data-option-idx="${idx}">
+                                ${option.text}
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionEl);
+                
+                // 选项点击事件
+                const options = questionEl.querySelectorAll(".option");
+                options.forEach(option => {
+                    option.addEventListener("click", () => {
+                        // 取消同题其他选项的选中状态
+                        options.forEach(opt => opt.classList.remove("selected"));
+                        // 选中当前选项
+                        option.classList.add("selected");
+                        // 保存答案
+                        const qId = option.dataset.questionId;
+                        const oIdx = option.dataset.optionIdx;
+                        userAnswers[qId] = {
+                            questionId: qId,
+                            optionIdx: oIdx,
+                            value: question.options[oIdx].value
+                        };
+                        // 检查是否所有题目都已作答
+                        checkAllAnswered();
+                    });
+                });
+            });
+        }
+
+        // 步骤3：检查是否所有题目都已作答
+        function checkAllAnswered() {
+            const allAnswered = Object.keys(userAnswers).length === QUESTIONS.length;
+            submitBtn.disabled = !allAnswered;
+            if (allAnswered) {
+                submitBtn.style.background = "#3498db";
+            } else {
+                submitBtn.style.background = "#95a5a6";
+            }
+        }
+
+        // 步骤4：计算测试结果
+        function calculateResult() {
+            // 初始化各动物分值
+            const scores = {
+                cat: 0, dog: 0, fox: 0, bear: 0, deer: 0, owl: 0
+            };
+            
+            // 累加分值
+            Object.values(userAnswers).forEach(answer => {
+                Object.entries(answer.value).forEach(([animal, score]) => {
+                    scores[animal] += score;
+                });
+            });
+            
+            // 找到最高分的动物
+            let maxScore = 0;
+            let resultAnimal = "cat";
+            Object.entries(scores).forEach(([animal, score]) => {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultAnimal = animal;
+                }
+            });
+            
+            return resultAnimal;
+        }
+
+        // 步骤5：显示结果
+        function showResult(animalKey) {
+            const analysis = ANIMAL_ANALYSIS[animalKey];
+            animalName.textContent = analysis.name;
+            animalDesc.textContent = analysis.desc;
+            traitStrength.textContent = analysis.strength;
+            traitWeakness.textContent = analysis.weakness;
+            traitScene.textContent = analysis.scene;
+            
+            // 切换页面
+            loadingPage.classList.remove("active");
+            resultPage.classList.add("active");
+            
+            // 更新测评次数
+            testRecord[userIP].times += 1;
+            localStorage.setItem("animal_test_record", JSON.stringify(testRecord));
+        }
+
+        // 页面切换函数
+        function switchPage(fromPage, toPage) {
+            fromPage.classList.remove("active");
+            toPage.classList.add("active");
+        }
+
+        // 事件监听
+        startBtn.addEventListener("click", () => {
+            userAnswers = {}; // 重置答案
+            renderQuestions();
+            switchPage(welcomePage, testPage);
+        });
+
+        submitBtn.addEventListener("click", () => {
+            switchPage(testPage, loadingPage);
+            // 模拟加载效果（提升体验）
+            setTimeout(() => {
+                const result = calculateResult();
+                showResult(result);
+            }, 1500);
+        });
+
+        restartBtn.addEventListener("click", () => {
+            // 检查剩余次数
+            const remainTimes = CONFIG.maxTimes - testRecord[userIP].times;
+            if (remainTimes <= 0) {
+                limitTip.textContent = `今日测评次数已用尽（每日限${CONFIG.maxTimes}次），请24小时后再试！`;
+                switchPage(resultPage, welcomePage);
+                startBtn.disabled = true;
+                startBtn.style.background = "#95a5a6";
+                return;
+            }
+            
+            userAnswers = {};
+            switchPage(resultPage, testPage);
+            renderQuestions();
+        });
+
+        // 初始化
+        window.onload = initIPAndCheckLimit;
+    </script>
+</body>
+</html>
